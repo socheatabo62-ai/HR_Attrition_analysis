@@ -33,12 +33,14 @@ c.metric("Years at company", f"{row['YearsAtCompany']}")
 d.metric("Age", f"{row['Age']}")
 
 ex = explain_employee(art, int(emp), row.to_dict())
+ex = ex.rename(columns={"Factor": "Factors"}) 
+
 up = ex[ex["Effect on risk (points)"] > 0.5].head(6)
 down = ex[ex["Effect on risk (points)"] < -0.5].tail(6)
 plot = pd.concat([up, down]).sort_values("Effect on risk (points)")
 plot["Direction"] = plot["Effect on risk (points)"].apply(
     lambda v: "Raises risk" if v > 0 else "Lowers risk")
-fig = px.bar(plot, x="Effect on risk (points)", y="Factor", orientation="h",
+fig = px.bar(plot, x="Effect on risk (points)", y="Factors", orientation="h",
              color="Direction",
              color_discrete_map={"Raises risk": "#d62728", "Lowers risk": "#2ca02c"})
 fig.update_layout(margin=dict(l=10, r=10, t=40, b=10), legend_title_text="",
